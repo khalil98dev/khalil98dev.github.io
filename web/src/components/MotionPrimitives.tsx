@@ -6,26 +6,28 @@ import {
   useTransform,
   type HTMLMotionProps,
 } from 'framer-motion';
-import { useRef, type MouseEvent, type ReactNode } from 'react';
+import { forwardRef, useImperativeHandle, useRef, type MouseEvent, type ReactNode } from 'react';
 import { ease } from './Reveal';
 
-/**
- * Interactive 3D tilt + cursor-following radial spotlight card.
- * Inspired by Apple tvOS / visionOS glass hover physics.
- */
-export function TiltCard({
-  children,
-  className = '',
-  intensity = 6,
-  spotlight = true,
-  ...rest
-}: {
+export type TiltCardProps = {
   children: ReactNode;
   className?: string;
   intensity?: number;
   spotlight?: boolean;
-} & Omit<HTMLMotionProps<'div'>, 'children'>) {
+} & Omit<HTMLMotionProps<'div'>, 'children'>;
+
+/**
+ * Interactive 3D tilt + cursor-following radial spotlight card.
+ * Inspired by Apple tvOS / visionOS glass hover physics.
+ *
+ * Forwards its ref so it can be used as an `AnimatePresence mode="popLayout"` child.
+ */
+export const TiltCard = forwardRef<HTMLDivElement, TiltCardProps>(function TiltCard(
+  { children, className = '', intensity = 6, spotlight = true, ...rest },
+  forwardedRef,
+) {
   const ref = useRef<HTMLDivElement>(null);
+  useImperativeHandle(forwardedRef, () => ref.current as HTMLDivElement);
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
   const mouseX = useMotionValue(0);
@@ -86,7 +88,7 @@ export function TiltCard({
       {children}
     </motion.div>
   );
-}
+});
 
 /**
  * Magnetic wrapper that gently pulls buttons/links toward the pointer.

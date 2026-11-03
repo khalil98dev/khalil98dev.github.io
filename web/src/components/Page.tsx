@@ -6,6 +6,7 @@ import { ease } from './Reveal';
 export function Page({ children }: { children: ReactNode }) {
   return (
     <motion.main
+      id="main"
       className="page-transition"
       initial={{ opacity: 0, y: 18, filter: 'blur(8px)', scale: 0.992 }}
       animate={{ opacity: 1, y: 0, filter: 'blur(0px)', scale: 1 }}

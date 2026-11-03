@@ -26,6 +26,7 @@ export interface SkillGroup {
   id: string;
   title: string;
   icon: string;
+  accent: string;
   items: string[];
 }
 

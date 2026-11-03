@@ -28,6 +28,14 @@ export interface DataSource {
 
 const basePrefix = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 
+/**
+ * Prefixes a public asset path with Vite's BASE_URL.
+ * Use for any `/content/...` URL written directly in a component.
+ */
+export function asset(url?: string): string {
+  return resolveAsset(url);
+}
+
 function resolveAsset(url?: string): string {
   if (!url) return '';
   if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;

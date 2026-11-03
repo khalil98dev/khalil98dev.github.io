@@ -5,6 +5,7 @@ import { Nav } from '@/components/Nav';
 import { Footer } from '@/components/Footer';
 import { FloatingContactBadge } from '@/components/ContactWidget';
 import { AppleCursor } from '@/components/AppleCursor';
+import { BackToTop } from '@/components/BackToTop';
 import { SmoothScrollProvider, useLenis } from '@/components/SmoothScroll';
 import { useData } from '@/services/DataProvider';
 import Home from '@/pages/Home';
@@ -54,13 +55,17 @@ export default function App() {
   return (
     <SmoothScrollProvider>
       <MotionConfig reducedMotion="user">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <AppleCursor />
         <ScrollProgress />
         <Nav />
         <ScrollManager />
         {error && <div className="container error">Couldn’t load content: {error.message}</div>}
+        {loading && <div className="page-loading" role="status" aria-label="Loading content" />}
         {!loading && (
-          <Suspense fallback={<div className="page-loading" />}>
+          <Suspense fallback={<div className="page-loading" role="status" aria-label="Loading page" />}>
             <AnimatePresence mode="wait">
               <Routes location={location} key={location.pathname}>
                 <Route path="/" element={<Home />} />
@@ -72,6 +77,7 @@ export default function App() {
           </Suspense>
         )}
         <FloatingContactBadge />
+        <BackToTop />
         <Footer />
       </MotionConfig>
     </SmoothScrollProvider>

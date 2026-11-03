@@ -1,9 +1,13 @@
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { useEffect, useState, type FormEvent } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Icon } from './Icon';
 import { Magnetic, TiltCard } from './MotionPrimitives';
 import { ease } from './Reveal';
+import { asset } from '@/services/api';
+import { useData } from '@/services/DataProvider';
 
+const AVATAR_SM = asset('/content/profile/profile-sm.webp');
 const EMAIL = 'khalilbachir98@outlook.com';
 const PHONE_RAW = '+213771278844';
 const PHONE_DISPLAY = '+213 771 27 88 44';
@@ -212,6 +216,9 @@ export function ContactComposer({ compact = false }: { compact?: boolean }) {
  */
 export function FloatingContactBadge() {
   const [open, setOpen] = useState(false);
+  const [tucked, setTucked] = useState(false);
+  const { pathname } = useLocation();
+  const { loading } = useData();
 
   useEffect(() => {
     if (!open) return;
@@ -220,8 +227,29 @@ export function FloatingContactBadge() {
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
+  // Step aside once the reader reaches the contact section or the footer —
+  // the dock would otherwise sit on top of the very links it duplicates.
+  // Re-queried per route (and once content has loaded) because #contact only
+  // exists on the home page and mounts after the data arrives.
+  useEffect(() => {
+    if (loading) return;
+    const targets = [document.querySelector('.footer'), document.getElementById('contact')].filter(Boolean) as Element[];
+    setTucked(false);
+    if (!targets.length) return;
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) visible.add(e.target);
+        else visible.delete(e.target);
+      }
+      setTucked(visible.size > 0);
+    });
+    targets.forEach((t) => io.observe(t));
+    return () => io.disconnect();
+  }, [pathname, loading]);
+
   return (
-    <div className="contact-dock" aria-live="polite">
+    <div className={`contact-dock ${tucked && !open ? 'is-tucked' : ''}`} aria-live="polite">
       <AnimatePresence>
         {open && (
           <>
@@ -244,7 +272,7 @@ export function FloatingContactBadge() {
               <div className="contact-dock__header">
                 <div className="contact-dock__person">
                   <div className="contact-dock__avatar">
-                    <img src="/content/profile/profile-sm.webp" alt="Khalil Bachir" />
+                    <img src={AVATAR_SM} alt="Khalil Bachir" />
                     <span className="contact-dock__status" />
                   </div>
                   <div>
@@ -301,7 +329,7 @@ export function FloatingContactBadge() {
           >
             <span className="contact-dock__glow" aria-hidden="true" />
             <span className="contact-dock__badge-avatar">
-              <img src="/content/profile/profile-sm.webp" alt="" />
+              <img src={AVATAR_SM} alt="" />
               <span className="live-dot contact-dock__dot" />
             </span>
             <span className="contact-dock__badge-copy">

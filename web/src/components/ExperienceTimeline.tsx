@@ -32,8 +32,10 @@ export function ExperienceTimeline({ items }: { items: Experience[] }) {
 
 function TimelineItem({ exp, index }: { exp: Experience; index: number }) {
   const ref = useRef<HTMLLIElement>(null);
-  // "Reached" once the item's top crosses ~60% of the viewport — in sync with the beam.
-  const reached = useInView(ref, { once: true, margin: '0px 0px -40% 0px' });
+  // "Reached" once the item edges into the lower part of the viewport. Kept
+  // shallow on purpose: a deeper margin leaves the content invisible for a
+  // whole screen of scrolling, which reads as a hole in the page.
+  const reached = useInView(ref, { once: true, margin: '0px 0px -12% 0px' });
 
   return (
     <li ref={ref} className={`timeline__item ${reached ? 'is-reached' : ''}`}>

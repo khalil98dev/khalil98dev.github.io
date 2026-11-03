@@ -4,6 +4,9 @@ import { Link, useLocation } from 'react-router-dom';
 import { Icon } from './Icon';
 import { Magnetic } from './MotionPrimitives';
 import { useTheme } from '@/hooks/useTheme';
+import { asset } from '@/services/api';
+
+const AVATAR_SM = asset('/content/profile/profile-sm.webp');
 
 const links = [
   { id: 'overview', to: '/', label: 'Overview', hash: '' },
@@ -65,7 +68,7 @@ export function Nav() {
       <div className="nav__inner container">
         <Link to="/" className="nav__brand" aria-label="Home">
           <motion.span className="nav__avatar" whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.94 }}>
-            <img src="/content/profile/profile-sm.webp" alt="Khalil Bachir" />
+            <img src={AVATAR_SM} alt="Khalil Bachir" />
             <span className="nav__avatar-dot" aria-hidden="true" />
           </motion.span>
           <span className="nav__name">Khalil Bachir</span>

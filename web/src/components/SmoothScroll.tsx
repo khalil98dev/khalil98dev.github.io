@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import Lenis from 'lenis';
 
 const LenisContext = createContext<Lenis | null>(null);
@@ -15,7 +15,8 @@ export function useLenis() {
  * - Automatic frame-rate synchronization
  */
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
-  const lenisRef = useRef<Lenis | null>(null);
+  // State (not a ref) so consumers of `useLenis()` re-render once the instance exists.
+  const [lenis, setLenis] = useState<Lenis | null>(null);
 
   useEffect(() => {
     // Respect user's reduced motion preferences
@@ -33,7 +34,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       touchMultiplier: 1.8,
     });
 
-    lenisRef.current = lenis;
+    setLenis(lenis);
 
     // Connect Lenis to requestAnimationFrame loop
     let rafId: number;
@@ -68,9 +69,9 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       cancelAnimationFrame(rafId);
       document.removeEventListener('click', handleAnchorClick);
       lenis.destroy();
-      lenisRef.current = null;
+      setLenis(null);
     };
   }, []);
 
-  return <LenisContext.Provider value={lenisRef.current}>{children}</LenisContext.Provider>;
+  return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>;
 }

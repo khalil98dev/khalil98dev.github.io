@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { forwardRef } from 'react';
 import { Link } from 'react-router-dom';
 import type { Formation } from '@/types';
 import { Icon } from './Icon';
@@ -6,18 +7,20 @@ import { formatDate } from '@/utils/format';
 import { ease } from './Reveal';
 import { TiltCard } from './MotionPrimitives';
 
-export function FormationCard({
-  formation,
-  categoryLabel,
-  onPreview,
-}: {
+interface FormationCardProps {
   formation: Formation;
   categoryLabel?: string;
   onPreview?: (f: Formation) => void;
-}) {
+}
+
+export const FormationCard = forwardRef<HTMLDivElement, FormationCardProps>(function FormationCard(
+  { formation, categoryLabel, onPreview },
+  ref,
+) {
   const certified = Boolean(formation.certificate);
   return (
     <TiltCard
+      ref={ref}
       layout
       intensity={5}
       className="fcard"
@@ -81,4 +84,4 @@ export function FormationCard({
       </div>
     </TiltCard>
   );
-}
+});

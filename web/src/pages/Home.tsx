@@ -13,11 +13,19 @@ import { ContactSectionCard } from '@/components/ContactWidget';
 import { FloatingCodeStreams } from '@/components/FloatingCodeStreams';
 import { Magnetic, TiltCard } from '@/components/MotionPrimitives';
 import { ExperienceTimeline } from '@/components/ExperienceTimeline';
+import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import type { Formation } from '@/types';
 
 export default function Home() {
   const { resume, formations } = useData();
   const [preview, setPreview] = useState<Formation | null>(null);
+
+  useDocumentMeta({
+    title: 'Khalil Bachir — Backend .NET Developer',
+    description:
+      'Backend .NET developer in Sétif, Algeria. ASP.NET Core, Clean Architecture, Entity Framework Core and PostgreSQL — secure APIs and business systems, with 30 verified certifications.',
+    path: '/',
+  });
 
   const certified = useMemo(
     () =>
@@ -140,7 +148,7 @@ export default function Home() {
           {tools.length > 0 && (
             <div className="tools-section">
               <div className="tools-section__head">
-                <div className="eyebrow">Databases, Runtimes &amp;amp; Tooling</div>
+                <div className="eyebrow">Databases, Runtimes &amp; Tooling</div>
               </div>
               <motion.div
                 className="lang-strip lang-strip--tools"
@@ -159,7 +167,7 @@ export default function Home() {
                     <motion.img
                       className="lang-tile__logo"
                       src={t.icon}
-                      alt={`\${t.name} logo`}
+                      alt={`${t.name} logo`}
                       width={38}
                       height={38}
                       loading="lazy"
@@ -181,12 +189,13 @@ export default function Home() {
               <h3 className="h3">Technical Competencies</h3>
             </div>
             <motion.div className="bento" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-60px' }}>
-              {skills.map((g, i) => (
+              {skills.map((g) => (
                 <TiltCard
                   key={g.id}
                   intensity={4}
-                  className={`bento__card ${i === 0 ? 'bento__card--wide' : ''}`}
+                  className="bento__card"
                   variants={item}
+                  style={{ ['--card-accent' as string]: g.accent, ['--spotlight-color' as string]: `${g.accent}1f` }}
                 >
                   <motion.div className="bento__icon" whileHover={{ scale: 1.12, rotate: -6 }} transition={{ type: 'spring', stiffness: 300 }}>
                     <Icon name={g.icon} size={22} />
@@ -310,17 +319,24 @@ export default function Home() {
                 </TiltCard>
               ))}
             </AnimatePresence>
-            <motion.article className="project project--soon" layout variants={item} whileHover={{ scale: 1.01 }}>
-              <motion.span
-                animate={{ rotate: [0, 12, -12, 0], scale: [1, 1.08, 1] }}
-                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-              >
-                <Icon name="sparkle" size={28} />
-              </motion.span>
-              <h3 className="project__name">Products</h3>
-              <p className="project__sub">New products and case studies are coming soon.</p>
-            </motion.article>
           </motion.div>
+
+          <Reveal className="soon-strip">
+            <motion.span
+              className="soon-strip__icon"
+              animate={{ rotate: [0, 12, -12, 0], scale: [1, 1.08, 1] }}
+              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <Icon name="sparkle" size={20} />
+            </motion.span>
+            <div>
+              <strong>Products in the works</strong>
+              <span className="muted"> — new products and detailed case studies are on the way.</span>
+            </div>
+            <a href="#contact" className="link-btn soon-strip__cta">
+              Get notified <Icon name="arrowRight" size={14} />
+            </a>
+          </Reveal>
         </div>
       </section>
 
@@ -436,11 +452,17 @@ export default function Home() {
                 </a>
               </Magnetic>
             ))}
+            <Magnetic strength={0.25}>
+              <button type="button" className="contact__link" onClick={() => window.print()} title="Opens your print dialog — choose “Save as PDF”">
+                <Icon name="download" size={18} />
+                <span>Save CV as PDF</span>
+              </button>
+            </Magnetic>
           </Reveal>
         </div>
       </section>
 
-      <CertificateViewer formation={preview} onClose={() => setPreview(null)} />
+      <CertificateViewer formation={preview} onClose={() => setPreview(null)} gallery={certified} onNavigate={setPreview} />
     </Page>
   );
 }
@@ -642,7 +664,7 @@ function Hero({
             animate={{ y: [0, -8, 0] }}
             transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
           >
-            <img src={avatar} alt={name} className="hero__figure-img" fetchPriority="high" />
+            <img src={avatar} alt={name} className="hero__figure-img" decoding="async" />
           </motion.figure>
 
           {/* Floating Interactive Tech Badges */}

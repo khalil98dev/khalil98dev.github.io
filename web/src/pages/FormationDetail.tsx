@@ -7,6 +7,7 @@ import { Reveal, ease, item, stagger } from '@/components/Reveal';
 import { Icon } from '@/components/Icon';
 import { CertificateViewer } from '@/components/CertificateViewer';
 import { TiltCard } from '@/components/MotionPrimitives';
+import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { formatDate } from '@/utils/format';
 import NotFound from './NotFound';
 
@@ -27,6 +28,13 @@ export default function FormationDetail() {
     () => (showAllSections ? allSections : allSections.slice(0, 12)),
     [allSections, showAllSections],
   );
+
+  useDocumentMeta({
+    title: f ? `${f.title} — Certification` : 'Certification',
+    description: f ? `${f.shortDescription} ${f.sections} sections, ${f.lectures} lessons at ${f.provider}.` : '',
+    path: `/certifications/${slug ?? ''}`,
+    image: f?.certificate?.image ?? f?.cover,
+  });
 
   if (loading) return null;
   if (!f) return <NotFound />;
