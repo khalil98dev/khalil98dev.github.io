@@ -3,6 +3,7 @@ import { asset } from '@/services/api';
 import { HOLD, MOVE, copy, scenes } from './content';
 import { useLang } from './i18n';
 import { foley } from './foleyInstance';
+import { focusAt } from './focus';
 
 /* ==========================================================================
    FilmStage — the scroll-scrubbed documentary.
@@ -257,17 +258,20 @@ export function FilmStage() {
         if (img) img.style.opacity = p === nearScene ? '1' : '0';
       }
 
-      // Keep the subject in frame on narrow screens: pan the crop between scene focal points.
-      const a = scenes[Math.floor(sceneFloat)] ?? scenes[N - 1];
-      const b = scenes[Math.min(N - 1, Math.floor(sceneFloat) + 1)];
+      // Keep the subject in frame on narrow screens: follow the hand-keyed track
+      // of the clip on screen, and convert that point into the object-position
+      // that centres it (the cover-scaled video is wider than the viewport).
+      const fxNorm = focusAt(clip, tt);
+      const vw = window.innerWidth;
+      const shownW = Math.max(vw, vh * (16 / 9));
+      const pos = shownW - vw > 1 ? clamp((fxNorm * shownW - vw / 2) / (shownW - vw)) : 0.5;
       const f = sceneFloat - Math.floor(sceneFloat);
-      const fx = a.focusX + (b.focusX - a.focusX) * smooth(f);
-      stageRef.current!.style.setProperty('--fx', `${(fx * 100).toFixed(2)}%`);
+      stageRef.current!.style.setProperty('--fx', `${(pos * 100).toFixed(2)}%`);
       // A slow, global "breathing" push that never resets, so seams stay invisible.
       if (!reduce) stageRef.current!.style.setProperty('--push', (1.02 + (uS / total) * 0.05).toFixed(4));
 
       // Hero title card: present on landing, gone by the end of the first hold.
-      const heroOp = 1 - smooth((uS - 0.12) / (HOLD[0] * 0.6));
+      const heroOp = 1 - smooth((uS - 0.08) / 0.38);
       heroRef.current!.style.opacity = heroOp.toFixed(3);
       heroRef.current!.style.transform = `translateY(${(-uS * 6).toFixed(2)}vh)`;
       heroRef.current!.style.visibility = heroOp < 0.01 ? 'hidden' : 'visible';
@@ -277,7 +281,7 @@ export function FilmStage() {
       const capScene = clamp(Math.round(sceneFloat), 0, N - 1);
       const s = scenes[capScene];
       let typed: number;
-      if (capScene === 0) typed = clamp((uS - 0.15) / (HOLD[0] * 0.75));
+      if (capScene === 0) typed = clamp((uS - 0.5) / (HOLD[0] * 0.45));
       else typed = clamp((sceneFloat - (capScene - 0.5)) / 0.42);
       const n = Math.round(typed * s.commit.length);
       if (n !== lastTyped || capScene !== lastSceneForSub || lastLang !== langRef.current) {
@@ -296,7 +300,7 @@ export function FilmStage() {
       const subOp = smooth((typed - 0.55) / 0.35) * (1 - smooth((dist - 0.28) / 0.2));
       subRef.current!.style.opacity = subOp.toFixed(3);
       // On landing the title card owns the frame; the terminal appears as it fades.
-      const capIn = capScene === 0 ? smooth((uS - 0.1) / 0.25) : 1;
+      const capIn = capScene === 0 ? smooth((uS - 0.45) / 0.15) : 1;
       capRef.current!.style.opacity = ((1 - smooth((dist - 0.38) / 0.12)) * capIn).toFixed(3);
 
       // Documentary clock runs through the day.

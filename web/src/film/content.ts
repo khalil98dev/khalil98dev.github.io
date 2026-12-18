@@ -188,7 +188,7 @@ export interface WorkItem {
   stack: string[];
   url?: string;
   confidential?: boolean;
-  /** Optional screenshot under /content/work/. Cards fall back to a designed placeholder. */
+  /** Optional screenshot, e.g. '/content/work/medstore.webp'. Without one the card shows a designed placeholder. */
   image?: string;
   accent: string;
 }
@@ -204,7 +204,6 @@ export const work: WorkItem[] = [
     },
     stack: ['ASP.NET Core', 'PostgreSQL', 'SignalR', 'Cloudflare R2', 'WPF', 'Flutter'],
     url: 'https://medstore-setif.com',
-    image: '/content/work/medstore.webp',
     accent: '#E8A55C',
   },
   {
@@ -217,7 +216,6 @@ export const work: WorkItem[] = [
     },
     stack: ['ASP.NET Core', 'Clean Architecture', 'JWT', 'Swagger'],
     confidential: true,
-    image: '/content/work/distis.webp',
     accent: '#B5573A',
   },
   {
@@ -229,7 +227,6 @@ export const work: WorkItem[] = [
       ar: 'تطبيق ويندوز يسيّر العمليات اليومية لمحطة الوقود، ببنية طبقات وبيانات محلية موثوقة.',
     },
     stack: ['.NET', 'WPF', 'EF Core', 'SQL Server'],
-    image: '/content/work/waqoud.webp',
     accent: '#6B7A3A',
   },
   {
@@ -253,7 +250,6 @@ export const work: WorkItem[] = [
       ar: 'تسيير الطلبات بدون إنترنت: حسابات العملاء، المخزون، الطلبات وتتبع المدفوعات.',
     },
     stack: ['.NET', 'WPF', 'SQLite'],
-    image: '/content/work/order-manager.webp',
     accent: '#A9824E',
   },
 ];
