@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { asset } from '@/services/api';
 import { HOLD, MOVE, copy, scenes } from './content';
 import { useLang } from './i18n';
@@ -68,11 +68,19 @@ function isPhone() {
   return window.matchMedia('(hover: none) and (pointer: coarse)').matches || window.innerWidth <= 860;
 }
 
+// Tall screens get the native vertical (9:16) cut of the film instead of a crop.
+// Chosen once per load, so the clips never swap mid-scroll.
+const VERTICAL_MQ = '(max-aspect-ratio: 5/6)';
+function isVertical() {
+  return typeof window !== 'undefined' && window.matchMedia(VERTICAL_MQ).matches;
+}
+
 export function FilmStage() {
   const { t, lang } = useLang();
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const [vertical] = useState(isVertical);
   const posterRefs = useRef<(HTMLImageElement | null)[]>([]);
   const heroRef = useRef<HTMLDivElement>(null);
   const capRef = useRef<HTMLDivElement>(null);
@@ -130,7 +138,7 @@ export function FilmStage() {
       for (const i of order) {
         if (cancelled) return;
         try {
-          const src = asset(`/film/c${i}${phone ? '-m' : ''}.mp4`);
+          const src = asset(vertical ? `/film/v${i}.mp4` : `/film/c${i}${phone ? '-m' : ''}.mp4`);
           const r = await fetch(src);
           if (!r.ok) throw new Error(String(r.status));
           const blob = await r.blob();
@@ -264,7 +272,7 @@ export function FilmStage() {
       const fxNorm = focusAt(clip, tt);
       const vw = window.innerWidth;
       const shownW = Math.max(vw, vh * (16 / 9));
-      const pos = shownW - vw > 1 ? clamp((fxNorm * shownW - vw / 2) / (shownW - vw)) : 0.5;
+      const pos = !vertical && shownW - vw > 1 ? clamp((fxNorm * shownW - vw / 2) / (shownW - vw)) : 0.5;
       const f = sceneFloat - Math.floor(sceneFloat);
       stageRef.current!.style.setProperty('--fx', `${(pos * 100).toFixed(2)}%`);
       // A slow, global "breathing" push that never resets, so seams stay invisible.
@@ -346,7 +354,7 @@ export function FilmStage() {
               key={s.id}
               ref={(el) => (posterRefs.current[i] = el)}
               className="film__poster"
-              src={asset(`/film/p${i}.webp`)}
+              src={asset(vertical ? `/film/pv${i}.webp` : `/film/p${i}.webp`)}
               alt=""
               decoding="async"
               {...{ fetchpriority: i === 0 ? 'high' : 'low' }}
