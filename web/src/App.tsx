@@ -8,7 +8,7 @@ import { AppleCursor } from '@/components/AppleCursor';
 import { BackToTop } from '@/components/BackToTop';
 import { SmoothScrollProvider, useLenis } from '@/components/SmoothScroll';
 import { useData } from '@/services/DataProvider';
-import Home from '@/pages/Home';
+import FilmHome from '@/pages/FilmHome';
 
 const Certifications = lazy(() => import('@/pages/Certifications'));
 const FormationDetail = lazy(() => import('@/pages/FormationDetail'));
@@ -51,6 +51,8 @@ function ScrollProgress() {
 export default function App() {
   const location = useLocation();
   const { loading, error } = useData();
+  // The film homepage brings its own chrome (top bar, git rail, footer).
+  const isFilm = location.pathname === '/';
 
   return (
     <SmoothScrollProvider>
@@ -58,9 +60,9 @@ export default function App() {
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <AppleCursor />
-        <ScrollProgress />
-        <Nav />
+        {!isFilm && <AppleCursor />}
+        {!isFilm && <ScrollProgress />}
+        {!isFilm && <Nav />}
         <ScrollManager />
         {error && <div className="container error">Couldn’t load content: {error.message}</div>}
         {loading && <div className="page-loading" role="status" aria-label="Loading content" />}
@@ -68,7 +70,7 @@ export default function App() {
           <Suspense fallback={<div className="page-loading" role="status" aria-label="Loading page" />}>
             <AnimatePresence mode="wait">
               <Routes location={location} key={location.pathname}>
-                <Route path="/" element={<Home />} />
+                <Route path="/" element={<FilmHome />} />
                 <Route path="/certifications" element={<Certifications />} />
                 <Route path="/certifications/:slug" element={<FormationDetail />} />
                 <Route path="*" element={<NotFound />} />
@@ -76,9 +78,9 @@ export default function App() {
             </AnimatePresence>
           </Suspense>
         )}
-        <FloatingContactBadge />
-        <BackToTop />
-        <Footer />
+        {!isFilm && <FloatingContactBadge />}
+        {!isFilm && <BackToTop />}
+        {!isFilm && <Footer />}
       </MotionConfig>
     </SmoothScrollProvider>
   );
